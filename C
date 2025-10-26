@@ -1,0 +1,56 @@
+#define TRIG_PIN 5
+#define ECHO_PIN 18
+#define LED_RED 23
+#define LED_YELLOW 22
+#define LED_GREEN 21
+
+long duration;
+int distance;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(LED_RED, OUTPUT);
+  pinMode(LED_YELLOW, OUTPUT);
+  pinMode(LED_GREEN, OUTPUT);
+  Serial.println("Smart Bin Multi-Level Started...");
+}
+
+void loop() {
+  // Trigger sensor
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  // Hitung jarak
+  duration = pulseIn(ECHO_PIN, HIGH);
+  distance = duration * 0.034 / 2;
+
+  // Tampilkan hasil di Serial Monitor
+  Serial.print("Jarak: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  // Logika LED
+  if (distance < 10) {
+    digitalWrite(LED_RED, HIGH);
+    digitalWrite(LED_YELLOW, LOW);
+    digitalWrite(LED_GREEN, LOW);
+    Serial.println("Status: PENUH 🚨");
+  } else if (distance >= 10 && distance < 80) {
+    digitalWrite(LED_RED, LOW);
+    digitalWrite(LED_YELLOW, HIGH);
+    digitalWrite(LED_GREEN, LOW);
+    Serial.println("Status: SETENGAH ⚠️");
+  } else {
+    digitalWrite(LED_RED, LOW);
+    digitalWrite(LED_YELLOW, LOW);
+    digitalWrite(LED_GREEN, HIGH);
+    Serial.println("Status: KOSONG ✅");
+  }
+
+  delay(1000);
+}
